@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Item | FindMyItem</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-dark: #3730a3;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-700: #374151;
+            --gray-900: #111827;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--gray-700);
+            background-color: var(--gray-50);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--gray-900);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--primary);
+            transition: var(--transition);
+        }
+
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        section {
+            padding: 3rem 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background-color: var(--white);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-large {
+            padding: 1rem 2.5rem;
+            font-size: 1.125rem;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            font-size: 1.75rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-700);
+            cursor: pointer;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            padding: 3rem 0;
+        }
+
+        .page-header h1 {
+            color: var(--white);
+            margin-bottom: 1rem;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+
+        /* Form Section */
+        .report-form-section {
+            background-color: var(--white);
+        }
+
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .form-tab {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            background-color: var(--gray-100);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .form-tab.active {
+            background-color: var(--white);
+            color: var(--primary);
+        }
+
+        .form-tab:not(.active):hover {
+            background-color: var(--gray-200);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-card {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .form-group .required::after {
+            content: " *";
+            color: var(--danger);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-hint {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+
+        .image-upload {
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .image-upload:hover {
+            border-color: var(--primary);
+        }
+
+        .image-upload i {
+            font-size: 2rem;
+            color: var(--gray-400);
+            margin-bottom: 1rem;
+        }
+
+        .image-upload input {
+            display: none;
+        }
+
+        .image-preview {
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .image-preview img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Success Message */
+        .success-message {
+            display: none;
+            background-color: var(--secondary);
+            color: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius);
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .success-message i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--gray-200);
+            border-left: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-card {
+                padding: 1.5rem;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .form-tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-search"></i>
+                    FindMyItem
+                </a>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="items.html">Browse Items</a></li>
+                    <li><a href="report.html" class="active">Report Item</a></li>
+                    <li><a href="success-stories.html">Success Stories</a></li>
+                </ul>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Report Lost or Found Item</h1>
+            <p>Help reunite lost items with their owners by reporting what you've lost or found. Your report will be visible to our community members.</p>
+        </div>
+    </section>
+
+    <!-- Report Form Section -->
+    <section class="report-form-section">
+        <div class="container">
+            <div class="form-container">
+                <div class="form-tabs">
+                    <button class="form-tab active" data-tab="lost">I Lost Something</button>
+                    <button class="form-tab" data-tab="found">I Found Something</button>
+                </div>
+
+                <!-- Lost Item Form -->
+                <div class="tab-content active" id="lost-tab">
+                    <div class="form-card">
+                        <h2>Report Lost Item</h2>
+                        <p class="form-hint">Fill out the form below with details about your lost item. All fields marked with * are required.</p>
+                        
+                        <form id="lost-item-form">
+                            <div class="form-group">
+                                <label for="lost-item-name" class="required">Item Name</label>
+                                <input type="text" id="lost-item-name" class="form-control" placeholder="e.g., iPhone 13, Black Wallet, Gold Ring" required>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="lost-category" class="required">Category</label>
+                                    <select id="lost-category" class="form-control" required>
+                                        <option value="">Select Category</option>
+                                        <option value="electronics">Electronics</option>
+                                        <option value="clothing">Clothing</option>
+                                        <option value="accessories">Accessories</option>
+                                        <option value="documents">Documents</option>
+                                        <option value="keys">Keys</option>
+                                        <option value="bags">Bags & Wallets</option>
+                                        <option value="jewelry">Jewelry</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="lost-color">Color</label>
+                                    <input type="text" id="lost-color" class="form-control" placeholder="e.g., Black, Silver, Red">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lost-description" class="required">Description</label>
+                                <textarea id="lost-description" class="form-control" placeholder="Provide a detailed description of your item, including any distinctive features, brand, model, etc." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lost-distinctive-features">Distinctive Features</label>
+                                <textarea id="lost-distinctive-features" class="form-control" placeholder="Scratches, dents, stickers, engravings, or any unique identifiers"></textarea>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="lost-venue" class="required">Where did you lose it?</label>
+                                    <input type="text" id="lost-venue" class="form-control" placeholder="e.g., Central Park, Starbucks on 5th Ave" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="lost-date" class="required">Date Lost</label>
+                                    <input type="date" id="lost-date" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="lost-time">Approximate Time</label>
+                                    <input type="time" id="lost-time" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label for="lost-brand">Brand</label>
+                                    <input type="text" id="lost-brand" class="form-control" placeholder="e.g., Apple, Samsung, Nike">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lost-reward">Reward Offered (Optional)</label>
+                                <input type="text" id="lost-reward" class="form-control" placeholder="e.g., $50, Dinner for two">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Upload Image (Optional)</label>
+                                <div class="image-upload" id="lost-image-upload">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p>Click to upload an image of your item</p>
+                                    <p class="form-hint">JPG, PNG, or GIF. Max 5MB.</p>
+                                    <input type="file" id="lost-image" accept="image/*">
+                                </div>
+                                <div class="image-preview" id="lost-image-preview">
+                                    <img src="" alt="Preview">
+                                    <button type="button" class="btn btn-secondary btn-small" id="remove-lost-image">Remove Image</button>
+                                </div>
+                            </div>
+
+                            <h3>Your Contact Information</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="lost-contact-name" class="required">Your Name</label>
+                                    <input type="text" id="lost-contact-name" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="lost-contact-email" class="required">Email Address</label>
+                                    <input type="email" id="lost-contact-email" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lost-contact-phone">Phone Number</label>
+                                <input type="tel" id="lost-contact-phone" class="form-control" placeholder="e.g., (555) 123-4567">
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary btn-large">Submit Lost Item Report</button>
+                                <button type="reset" class="btn btn-secondary btn-large">Clear Form</button>
+                            </div>
+                        </form>
+
+                        <div class="loading" id="lost-loading">
+                            <div class="spinner"></div>
+                            <p>Submitting your report...</p>
+                        </div>
+
+                        <div class="success-message" id="lost-success">
+                            <i class="fas fa-check-circle"></i>
+                            <h3>Report Submitted Successfully!</h3>
+                            <p>Your lost item has been reported. We'll notify you if someone finds it.</p>
+                            <a href="items.html" class="btn btn-primary">Browse Lost & Found Items</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Found Item Form -->
+                <div class="tab-content" id="found-tab">
+                    <div class="form-card">
+                        <h2>Report Found Item</h2>
+                        <p class="form-hint">Fill out the form below with details about the item you found. All fields marked with * are required.</p>
+                        
+                        <form id="found-item-form">
+                            <div class="form-group">
+                                <label for="found-item-name" class="required">Item Name</label>
+                                <input type="text" id="found-item-name" class="form-control" placeholder="e.g., iPhone, Wallet, Keys" required>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="found-category" class="required">Category</label>
+                                    <select id="found-category" class="form-control" required>
+                                        <option value="">Select Category</option>
+                                        <option value="electronics">Electronics</option>
+                                        <option value="clothing">Clothing</option>
+                                        <option value="accessories">Accessories</option>
+                                        <option value="documents">Documents</option>
+                                        <option value="keys">Keys</option>
+                                        <option value="bags">Bags & Wallets</option>
+                                        <option value="jewelry">Jewelry</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="found-color">Color</label>
+                                    <input type="text" id="found-color" class="form-control" placeholder="e.g., Black, Silver, Red">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="found-description" class="required">Description</label>
+                                <textarea id="found-description" class="form-control" placeholder="Provide a detailed description of the item, including any distinctive features, brand, model, etc." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="found-distinctive-features">Distinctive Features</label>
+                                <textarea id="found-distinctive-features" class="form-control" placeholder="Scratches, dents, stickers, engravings, or any unique identifiers"></textarea>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="found-venue" class="required">Where did you find it?</label>
+                                    <input type="text" id="found-venue" class="form-control" placeholder="e.g., Central Park, Starbucks on 5th Ave" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="found-date" class="required">Date Found</label>
+                                    <input type="date" id="found-date" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="found-time">Approximate Time</label>
+                                    <input type="time" id="found-time" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label for="found-brand">Brand</label>
+                                    <input type="text" id="found-brand" class="form-control" placeholder="e.g., Apple, Samsung, Nike">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Upload Image (Optional)</label>
+                                <div class="image-upload" id="found-image-upload">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p>Click to upload an image of the item</p>
+                                    <p class="form-hint">JPG, PNG, or GIF. Max 5MB.</p>
+                                    <input type="file" id="found-image" accept="image/*">
+                                </div>
+                                <div class="image-preview" id="found-image-preview">
+                                    <img src="" alt="Preview">
+                                    <button type="button" class="btn btn-secondary btn-small" id="remove-found-image">Remove Image</button>
+                                </div>
+                            </div>
+
+                            <h3>Your Contact Information</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="found-contact-name" class="required">Your Name</label>
+                                    <input type="text" id="found-contact-name" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="found-contact-email" class="required">Email Address</label>
+                                    <input type="email" id="found-contact-email" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="found-contact-phone">Phone Number</label>
+                                <input type="tel" id="found-contact-phone" class="form-control" placeholder="e.g., (555) 123-4567">
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary btn-large">Submit Found Item Report</button>
+                                <button type="reset" class="btn btn-secondary btn-large">Clear Form</button>
+                            </div>
+                        </form>
+
+                        <div class="loading" id="found-loading">
+                            <div class="spinner"></div>
+                            <p>Submitting your report...</p>
+                        </div>
+
+                        <div class="success-message" id="found-success">
+                            <i class="fas fa-check-circle"></i>
+                            <h3>Report Submitted Successfully!</h3>
+                            <p>Thank you for reporting the found item. The owner may contact you soon.</p>
+                            <a href="items.html" class="btn btn-primary">Browse Lost & Found Items</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Supabase configuration with your actual project details
+        const SUPABASE_URL = 'https://jlyfdaixsfucmutkoaus.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpseWZkYWl4c2Z1Y211dGtvYXVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM0OTMyODYsImV4cCI6MjA3OTA2OTI4Nn0.1OkQID9FIVLcclZjD2Bvr8JGRtEiZVKe2PizmTSJqU8';
+        
+        // Initialize Supabase client
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('lost-date').value = today;
+            document.getElementById('found-date').value = today;
+
+            // Tab switching functionality
+            const tabs = document.querySelectorAll('.form-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+
+            // Image upload functionality for lost items
+            const lostImageUpload = document.getElementById('lost-image-upload');
+            const lostImageInput = document.getElementById('lost-image');
+            const lostImagePreview = document.getElementById('lost-image-preview');
+            const lostPreviewImg = lostImagePreview.querySelector('img');
+            const removeLostImageBtn = document.getElementById('remove-lost-image');
+
+            lostImageUpload.addEventListener('click', function() {
+                lostImageInput.click();
+            });
+
+            lostImageInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        lostPreviewImg.src = e.target.result;
+                        lostImagePreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+
+            removeLostImageBtn.addEventListener('click', function() {
+                lostImageInput.value = '';
+                lostImagePreview.style.display = 'none';
+            });
+
+            // Image upload functionality for found items
+            const foundImageUpload = document.getElementById('found-image-upload');
+            const foundImageInput = document.getElementById('found-image');
+            const foundImagePreview = document.getElementById('found-image-preview');
+            const foundPreviewImg = foundImagePreview.querySelector('img');
+            const removeFoundImageBtn = document.getElementById('remove-found-image');
+
+            foundImageUpload.addEventListener('click', function() {
+                foundImageInput.click();
+            });
+
+            foundImageInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        foundPreviewImg.src = e.target.result;
+                        foundImagePreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+
+            removeFoundImageBtn.addEventListener('click', function() {
+                foundImageInput.value = '';
+                foundImagePreview.style.display = 'none';
+            });
+
+            // Form submission for lost items
+            document.getElementById('lost-item-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitLostItem();
+            });
+
+            // Form submission for found items
+            document.getElementById('found-item-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitFoundItem();
+            });
+
+            // Mobile menu toggle
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            const navLinks = document.querySelector('.nav-links');
+            
+            mobileMenuBtn.addEventListener('click', function() {
+                navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+            });
+        });
+
+        // Submit lost item to Supabase
+        async function submitLostItem() {
+            const form = document.getElementById('lost-item-form');
+            const loading = document.getElementById('lost-loading');
+            const success = document.getElementById('lost-success');
+            
+            // Show loading state
+            form.style.display = 'none';
+            loading.style.display = 'block';
+            
+            try {
+                // Get form values
+                const itemData = {
+                    item_name: document.getElementById('lost-item-name').value,
+                    type: 'lost',
+                    category: document.getElementById('lost-category').value,
+                    description: document.getElementById('lost-description').value,
+                    venue: document.getElementById('lost-venue').value,
+                    date_lost_found: new Date(document.getElementById('lost-date').value + ' ' + (document.getElementById('lost-time').value || '12:00')).toISOString(),
+                    contact_name: document.getElementById('lost-contact-name').value,
+                    contact_email: document.getElementById('lost-contact-email').value,
+                    contact_phone: document.getElementById('lost-contact-phone').value,
+                    distinctive_features: document.getElementById('lost-distinctive-features').value,
+                    color: document.getElementById('lost-color').value,
+                    brand: document.getElementById('lost-brand').value,
+                    reward: document.getElementById('lost-reward').value,
+                    status: 'active'
+                };
+
+                // Upload image if provided
+                const imageFile = document.getElementById('lost-image').files[0];
+                if (imageFile) {
+                    // In a real implementation, you would upload to Supabase Storage
+                    // For now, we'll store as base64 (not recommended for production)
+                    const reader = new FileReader();
+                    reader.onload = async function(e) {
+                        itemData.image_url = e.target.result;
+                        await insertItem(itemData, loading, success, form);
+                    };
+                    reader.readAsDataURL(imageFile);
+                } else {
+                    await insertItem(itemData, loading, success, form);
+                }
+                
+            } catch (error) {
+                console.error('Error submitting lost item:', error);
+                alert('There was an error submitting your report. Please try again.');
+                form.style.display = 'block';
+                loading.style.display = 'none';
+            }
+        }
+
+        // Submit found item to Supabase
+        async function submitFoundItem() {
+            const form = document.getElementById('found-item-form');
+            const loading = document.getElementById('found-loading');
+            const success = document.getElementById('found-success');
+            
+            // Show loading state
+            form.style.display = 'none';
+            loading.style.display = 'block';
+            
+            try {
+                // Get form values
+                const itemData = {
+                    item_name: document.getElementById('found-item-name').value,
+                    type: 'found',
+                    category: document.getElementById('found-category').value,
+                    description: document.getElementById('found-description').value,
+                    venue: document.getElementById('found-venue').value,
+                    date_lost_found: new Date(document.getElementById('found-date').value + ' ' + (document.getElementById('found-time').value || '12:00')).toISOString(),
+                    contact_name: document.getElementById('found-contact-name').value,
+                    contact_email: document.getElementById('found-contact-email').value,
+                    contact_phone: document.getElementById('found-contact-phone').value,
+                    distinctive_features: document.getElementById('found-distinctive-features').value,
+                    color: document.getElementById('found-color').value,
+                    brand: document.getElementById('found-brand').value,
+                    status: 'active'
+                };
+
+                // Upload image if provided
+                const imageFile = document.getElementById('found-image').files[0];
+                if (imageFile) {
+                    // In a real implementation, you would upload to Supabase Storage
+                    const reader = new FileReader();
+                    reader.onload = async function(e) {
+                        itemData.image_url = e.target.result;
+                        await insertItem(itemData, loading, success, form);
+                    };
+                    reader.readAsDataURL(imageFile);
+                } else {
+                    await insertItem(itemData, loading, success, form);
+                }
+                
+            } catch (error) {
+                console.error('Error submitting found item:', error);
+                alert('There was an error submitting your report. Please try again.');
+                form.style.display = 'block';
+                loading.style.display = 'none';
+            }
+        }
+
+        // Insert item into Supabase
+        async function insertItem(itemData, loading, success, form) {
+            try {
+                const { data, error } = await supabase
+                    .from('items')
+                    .insert([itemData])
+                    .select();
+
+                if (error) {
+                    throw error;
+                }
+
+                // Show success message
+                loading.style.display = 'none';
+                success.style.display = 'block';
+                
+                // Reset form after successful submission
+                setTimeout(() => {
+                    form.reset();
+                    form.style.display = 'block';
+                    success.style.display = 'none';
+                    
+                    // Reset image previews
+                    document.querySelectorAll('.image-preview').forEach(preview => {
+                        preview.style.display = 'none';
+                    });
+                }, 5000);
+                
+            } catch (error) {
+                console.error('Error inserting item:', error);
+                alert('There was an error saving your report to the database. Please try again.');
+                form.style.display = 'block';
+                loading.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

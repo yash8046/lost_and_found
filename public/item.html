@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost & Found Items | FindMyItem</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-dark: #3730a3;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-700: #374151;
+            --gray-900: #111827;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--gray-700);
+            background-color: var(--gray-50);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--gray-900);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--primary);
+            transition: var(--transition);
+        }
+
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        section {
+            padding: 3rem 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background-color: var(--white);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            font-size: 1.75rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-700);
+            cursor: pointer;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            padding: 3rem 0;
+        }
+
+        .page-header h1 {
+            color: var(--white);
+            margin-bottom: 1rem;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+
+        /* Filters Section */
+        .filters {
+            background-color: var(--white);
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .filter-select, .filter-input {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            background-color: var(--white);
+            min-width: 150px;
+        }
+
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .search-box {
+            position: relative;
+            flex-grow: 1;
+            max-width: 400px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-500);
+        }
+
+        /* Items Grid */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .item-card {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .item-image {
+            width: 100%;
+            height: 200px;
+            background-color: var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-500);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .item-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-lost {
+            background-color: var(--danger);
+            color: var(--white);
+        }
+
+        .status-found {
+            background-color: var(--secondary);
+            color: var(--white);
+        }
+
+        .status-claimed {
+            background-color: var(--warning);
+            color: var(--white);
+        }
+
+        .item-content {
+            padding: 1.5rem;
+        }
+
+        .item-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-category {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .detail-item i {
+            width: 16px;
+            color: var(--gray-500);
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Shimmer Effect */
+        .shimmer {
+            background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius);
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .shimmer-card {
+            height: 350px;
+            width: 100%;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 3rem;
+        }
+
+        .pagination button {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--gray-300);
+            background-color: var(--white);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background-color: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1100;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-500);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 300px;
+            background-color: var(--gray-200);
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-500);
+            overflow: hidden;
+        }
+
+        .modal-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-detail-group h4 {
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .modal-detail-group p {
+            margin-bottom: 0;
+        }
+
+        .modal-contact {
+            background-color: var(--gray-50);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-contact h4 {
+            margin-bottom: 1rem;
+        }
+
+        .contact-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .contact-item i {
+            width: 20px;
+            color: var(--primary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gray-500);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--gray-300);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .items-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .filter-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+            
+            .search-box {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .item-actions {
+                flex-direction: column;
+            }
+            
+            .modal-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-search"></i>
+                    FindMyItem
+                </a>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="items.html" class="active">Browse Items</a></li>
+                    <li><a href="report.html">Report Item</a></li>
+                    <li><a href="success-stories.html">Success Stories</a></li>
+                </ul>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Lost & Found Items</h1>
+            <p>Browse through all reported lost and found items. Use filters to narrow down your search and help reunite items with their owners.</p>
+            <a href="report.html" class="btn btn-primary">Report New Item</a>
+        </div>
+    </section>
+
+    <!-- Filters Section -->
+    <section class="filters">
+        <div class="container">
+            <div class="filter-container">
+                <div class="filter-group">
+                    <label for="type-filter">Item Type</label>
+                    <select id="type-filter" class="filter-select">
+                        <option value="all">All Items</option>
+                        <option value="lost">Lost Items</option>
+                        <option value="found">Found Items</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="category-filter">Category</label>
+                    <select id="category-filter" class="filter-select">
+                        <option value="all">All Categories</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="clothing">Clothing</option>
+                        <option value="accessories">Accessories</option>
+                        <option value="documents">Documents</option>
+                        <option value="keys">Keys</option>
+                        <option value="bags">Bags & Wallets</option>
+                        <option value="jewelry">Jewelry</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="date-filter">Date</label>
+                    <select id="date-filter" class="filter-select">
+                        <option value="all">Any Date</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+                <div class="filter-group search-box">
+                    <label for="search">Search</label>
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="search" class="filter-input" placeholder="Search by item name, location...">
+                    </div>
+                </div>
+                <div class="filter-group" style="align-self: flex-end;">
+                    <button id="apply-filters" class="btn btn-primary">Apply Filters</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Items Grid -->
+    <section>
+        <div class="container">
+            <h2>Recently Reported Items</h2>
+            <div id="items-container" class="items-grid">
+                <!-- Items will be loaded here dynamically -->
+                <div class="shimmer shimmer-card"></div>
+                <div class="shimmer shimmer-card"></div>
+                <div class="shimmer shimmer-card"></div>
+                <div class="shimmer shimmer-card"></div>
+                <div class="shimmer shimmer-card"></div>
+                <div class="shimmer shimmer-card"></div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button id="prev-page" disabled>
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span class="pagination-info">Page <span id="current-page">1</span> of <span id="total-pages">1</span></span>
+                <button id="next-page" disabled>
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Item Detail Modal -->
+    <div id="item-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Item Details</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-image">
+                    <img id="modal-image" src="" alt="Item image">
+                    <div id="modal-image-placeholder">
+                        <i class="fas fa-image fa-3x"></i>
+                        <p>No image available</p>
+                    </div>
+                </div>
+                <div class="modal-details">
+                    <div class="modal-detail-group">
+                        <h4>Item Information</h4>
+                        <p><strong>Name:</strong> <span id="modal-item-name"></span></p>
+                        <p><strong>Category:</strong> <span id="modal-category"></span></p>
+                        <p><strong>Description:</strong> <span id="modal-description"></span></p>
+                    </div>
+                    <div class="modal-detail-group">
+                        <h4>Location & Time</h4>
+                        <p><strong>Venue:</strong> <span id="modal-venue"></span></p>
+                        <p><strong>Date Lost/Found:</strong> <span id="modal-date"></span></p>
+                        <p><strong>Time:</strong> <span id="modal-time"></span></p>
+                    </div>
+                </div>
+                <div class="modal-contact" id="modal-contact-section">
+                    <h4>Contact Information</h4>
+                    <div class="contact-details">
+                        <div class="contact-item">
+                            <i class="fas fa-user"></i>
+                            <span id="modal-contact-name"></span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span id="modal-contact-email"></span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span id="modal-contact-phone"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://jlyfdaixsfucmutkoaus.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpseWZkYWl4c2Z1Y211dGtvYXVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM0OTMyODYsImV4cCI6MjA3OTA2OTI4Nn0.1OkQID9FIVLcclZjD2Bvr8JGRtEiZVKe2PizmTSJqU8';
+        
+        // Initialize Supabase client
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        // State variables
+        let currentPage = 1;
+        const itemsPerPage = 9;
+        let totalItems = 0;
+        let currentFilters = {
+            type: 'all',
+            category: 'all',
+            date: 'all',
+            search: ''
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load items on page load
+            loadItems();
+            
+            // Set up event listeners
+            document.getElementById('apply-filters').addEventListener('click', applyFilters);
+            document.getElementById('prev-page').addEventListener('click', goToPrevPage);
+            document.getElementById('next-page').addEventListener('click', goToNextPage);
+            document.querySelector('.modal-close').addEventListener('click', closeModal);
+            document.getElementById('item-modal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+            
+            // Set up search input
+            document.getElementById('search').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    applyFilters();
+                }
+            });
+            
+            // Mobile menu toggle
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            const navLinks = document.querySelector('.nav-links');
+            
+            mobileMenuBtn.addEventListener('click', function() {
+                navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+            });
+        });
+
+        // Load items from Supabase
+        async function loadItems() {
+            try {
+                // Show loading state
+                document.getElementById('items-container').innerHTML = `
+                    <div class="shimmer shimmer-card"></div>
+                    <div class="shimmer shimmer-card"></div>
+                    <div class="shimmer shimmer-card"></div>
+                    <div class="shimmer shimmer-card"></div>
+                    <div class="shimmer shimmer-card"></div>
+                    <div class="shimmer shimmer-card"></div>
+                `;
+                
+                // Calculate pagination
+                const from = (currentPage - 1) * itemsPerPage;
+                const to = from + itemsPerPage - 1;
+                
+                // Build query based on filters
+                let query = supabase
+                    .from('items')
+                    .select('*', { count: 'exact' })
+                    .range(from, to)
+                    .order('created_at', { ascending: false });
+                
+                // Apply filters
+                if (currentFilters.type !== 'all') {
+                    query = query.eq('type', currentFilters.type);
+                }
+                
+                if (currentFilters.category !== 'all') {
+                    query = query.eq('category', currentFilters.category);
+                }
+                
+                if (currentFilters.date !== 'all') {
+                    const now = new Date();
+                    let startDate;
+                    
+                    switch (currentFilters.date) {
+                        case 'today':
+                            startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                            break;
+                        case 'week':
+                            startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+                            break;
+                        case 'month':
+                            startDate = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+                            break;
+                    }
+                    
+                    if (startDate) {
+                        query = query.gte('date_lost_found', startDate.toISOString());
+                    }
+                }
+                
+                if (currentFilters.search) {
+                    query = query.or(`item_name.ilike.%${currentFilters.search}%,venue.ilike.%${currentFilters.search}%,description.ilike.%${currentFilters.search}%`);
+                }
+                
+                // Execute query
+                const { data: items, error, count } = await query;
+                
+                if (error) {
+                    throw error;
+                }
+                
+                // Update total items count
+                totalItems = count;
+                
+                // Update pagination
+                updatePagination();
+                
+                // Render items
+                renderItems(items);
+                
+            } catch (error) {
+                console.error('Error loading items:', error);
+                document.getElementById('items-container').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <h3>Error Loading Items</h3>
+                        <p>There was a problem loading the items. Please try again later.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Render items to the grid
+        function renderItems(items) {
+            const container = document.getElementById('items-container');
+            
+            if (!items || items.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h3>No Items Found</h3>
+                        <p>Try adjusting your filters or search terms.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = items.map(item => `
+                <div class="item-card" data-id="${item.id}">
+                    <div class="item-image">
+                        ${item.image_url ? 
+                            `<img src="${item.image_url}" alt="${item.item_name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : 
+                            ''
+                        }
+                        <div style="${item.image_url ? 'display: none;' : ''} width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--gray-500);">
+                            <i class="fas fa-image fa-2x"></i>
+                            <p>No image</p>
+                        </div>
+                        <div class="item-status status-${item.type}">
+                            ${item.type === 'lost' ? 'Lost' : 'Found'}
+                        </div>
+                    </div>
+                    <div class="item-content">
+                        <div class="item-title">
+                            <h3>${item.item_name}</h3>
+                        </div>
+                        <div class="item-category">${formatCategory(item.category)}</div>
+                        <div class="item-details">
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>${item.venue || 'Unknown location'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>${formatDate(item.date_lost_found)}</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i>
+                                <span>${formatTime(item.date_lost_found)}</span>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn btn-primary btn-small view-details" data-id="${item.id}">View Details</button>
+                            ${item.type === 'found' ? 
+                                `<button class="btn btn-secondary btn-small claim-item" data-id="${item.id}">Claim Item</button>` : 
+                                ''
+                            }
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add event listeners to view details buttons
+            document.querySelectorAll('.view-details').forEach(button => {
+                button.addEventListener('click', function() {
+                    const itemId = this.getAttribute('data-id');
+                    showItemDetails(itemId);
+                });
+            });
+            
+            // Add event listeners to claim buttons
+            document.querySelectorAll('.claim-item').forEach(button => {
+                button.addEventListener('click', function() {
+                    const itemId = this.getAttribute('data-id');
+                    claimItem(itemId);
+                });
+            });
+        }
+
+        // Apply filters and reload items
+        function applyFilters() {
+            currentFilters = {
+                type: document.getElementById('type-filter').value,
+                category: document.getElementById('category-filter').value,
+                date: document.getElementById('date-filter').value,
+                search: document.getElementById('search').value
+            };
+            
+            currentPage = 1;
+            loadItems();
+        }
+
+        // Navigate to previous page
+        function goToPrevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                loadItems();
+            }
+        }
+
+        // Navigate to next page
+        function goToNextPage() {
+            if (currentPage < Math.ceil(totalItems / itemsPerPage)) {
+                currentPage++;
+                loadItems();
+            }
+        }
+
+        // Update pagination controls
+        function updatePagination() {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            document.getElementById('current-page').textContent = currentPage;
+            document.getElementById('total-pages').textContent = totalPages;
+            
+            document.getElementById('prev-page').disabled = currentPage <= 1;
+            document.getElementById('next-page').disabled = currentPage >= totalPages;
+        }
+
+        // Show item details in modal
+        async function showItemDetails(itemId) {
+            try {
+                const { data: item, error } = await supabase
+                    .from('items')
+                    .select('*')
+                    .eq('id', itemId)
+                    .single();
+                
+                if (error) {
+                    throw error;
+                }
+                
+                // Populate modal with item data
+                document.getElementById('modal-title').textContent = item.item_name;
+                document.getElementById('modal-item-name').textContent = item.item_name;
+                document.getElementById('modal-category').textContent = formatCategory(item.category);
+                document.getElementById('modal-description').textContent = item.description || 'No description provided';
+                document.getElementById('modal-venue').textContent = item.venue || 'Unknown location';
+                document.getElementById('modal-date').textContent = formatDate(item.date_lost_found);
+                document.getElementById('modal-time').textContent = formatTime(item.date_lost_found);
+                
+                // Contact information
+                document.getElementById('modal-contact-name').textContent = item.contact_name || 'Not provided';
+                document.getElementById('modal-contact-email').textContent = item.contact_email || 'Not provided';
+                document.getElementById('modal-contact-phone').textContent = item.contact_phone || 'Not provided';
+                
+                // Image
+                const modalImage = document.getElementById('modal-image');
+                const modalImagePlaceholder = document.getElementById('modal-image-placeholder');
+                
+                if (item.image_url) {
+                    modalImage.src = item.image_url;
+                    modalImage.style.display = 'block';
+                    modalImagePlaceholder.style.display = 'none';
+                } else {
+                    modalImage.style.display = 'none';
+                    modalImagePlaceholder.style.display = 'flex';
+                }
+                
+                // Show modal
+                document.getElementById('item-modal').style.display = 'flex';
+                
+            } catch (error) {
+                console.error('Error loading item details:', error);
+                alert('Error loading item details. Please try again.');
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('item-modal').style.display = 'none';
+        }
+
+        // Claim item functionality
+        function claimItem(itemId) {
+            // In a real implementation, this would open a form or redirect to a claim page
+            alert(`You are claiming item #${itemId}. In a real implementation, this would open a claim form.`);
+        }
+
+        // Helper functions
+        function formatCategory(category) {
+            return category.charAt(0).toUpperCase() + category.slice(1);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        // For demo purposes - if Supabase is not configured, use mock data
+        function useMockData() {
+            const mockItems = [
+                {
+                    id: 1,
+                    item_name: "Black Wallet",
+                    type: "lost",
+                    category: "bags",
+                    description: "Black leather wallet with credit cards and ID inside",
+                    venue: "Central Park",
+                    date_lost_found: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+                    image_url: "",
+                    contact_name: "John Smith",
+                    contact_email: "john@example.com",
+                    contact_phone: "(555) 123-4567"
+                },
+                {
+                    id: 2,
+                    item_name: "iPhone 13",
+                    type: "found",
+                    category: "electronics",
+                    description: "Black iPhone 13 with blue case",
+                    venue: "Coffee Shop Downtown",
+                    date_lost_found: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+                    image_url: "",
+                    contact_name: "Sarah Johnson",
+                    contact_email: "sarah@example.com",
+                    contact_phone: "(555) 987-6543"
+                },
+                {
+                    id: 3,
+                    item_name: "Gold Necklace",
+                    type: "lost",
+                    category: "jewelry",
+                    description: "Thin gold chain with heart pendant",
+                    venue: "Shopping Mall",
+                    date_lost_found: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+                    image_url: "",
+                    contact_name: "Emma Wilson",
+                    contact_email: "emma@example.com",
+                    contact_phone: "(555) 456-7890"
+                }
+            ];
+            
+            // Update total items count
+            totalItems = mockItems.length;
+            
+            // Update pagination
+            updatePagination();
+            
+            // Render items
+            renderItems(mockItems);
+        }
+
+        // Check if Supabase is configured, otherwise use mock data
+        if (SUPABASE_URL === 'https://your-project.supabase.co') {
+            console.log('Supabase not configured. Using mock data for demonstration.');
+            setTimeout(useMockData, 1000);
+        }
+    </script>
+</body>
+</html>
