@@ -639,6 +639,8 @@
     </style>
 </head>
 <body>
+    <div id="root"></div>
+
     <!-- Header -->
     <header>
         <div class="container">
@@ -668,8 +670,8 @@
                     <h1>Reuniting Lost Items with Their Owners</h1>
                     <p>Our platform connects people who have lost items with those who have found them. Using smart technology and community power, we make recovering lost belongings simpler than ever.</p>
                     <div class="hero-actions">
-                        <a href="#report" class="btn btn-primary btn-large">Report a Lost Item</a>
-                        <a href="#report" class="btn btn-secondary btn-large">Report a Found Item</a>
+                        <a href="form.html" class="btn btn-primary btn-large">Report a Lost/Found Item</a>
+                        <a href="item.html" class="btn btn-secondary btn-large">Browse Items</a>
                     </div>
                     <div class="hero-stats">
                         <div class="stat">
@@ -690,7 +692,7 @@
                     <!-- Shimmer effect placeholder -->
                     <div class="shimmer shimmer-card" id="hero-image-placeholder"></div>
                     <!-- Actual image loaded via JS -->
-                    <img id="hero-image" src="" alt="Lost and Found Platform" style="display: none;">
+                    <img id="hero-image" src="1.png" alt="Lost and Found Platform" style="display: none;">
                 </div>
             </div>
         </div>
@@ -733,84 +735,70 @@
         </div>
     </section>
 
-    <!-- Report Section -->
-    <section class="report-section" id="report">
-        <div class="container">
-            <h2>Report an Item</h2>
-            <div class="report-cards">
-                <div class="report-card">
-                    <div class="report-icon lost-icon">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <h3>Lost Something?</h3>
-                    <p>Report your lost item with details like when and where you lost it, along with photos if available.</p>
-                    <a href="#" class="btn btn-primary">Report Lost Item</a>
-                </div>
-                <div class="report-card">
-                    <div class="report-icon found-icon">
-                        <i class="fas fa-hand-holding-heart"></i>
-                    </div>
-                    <h3>Found Something?</h3>
-                    <p>Help reunite a lost item with its owner by reporting what you found and where you found it.</p>
-                    <a href="#" class="btn btn-primary">Report Found Item</a>
-                </div>
-            </div>
-        </div>
-    </section>
+  
+   
 
     <!-- Success Stories -->
-    <section class="success-stories" id="stories">
-        <div class="container">
-            <h2>Success Stories</h2>
-            <div class="stories">
-                <div class="story-card">
-                    <div class="story-header">
-                        <div class="story-avatar">
-                            <img src="" alt="Sarah Johnson" id="avatar-1" style="display: none;">
-                            <div class="shimmer" style="width: 60px; height: 60px; border-radius: 50%;"></div>
-                        </div>
-                        <div class="story-info">
-                            <h4>Sarah Johnson</h4>
-                            <p>Recovered her wedding ring</p>
-                        </div>
+  <section class="success-stories" id="stories">
+    <div class="container">
+        <h2>Success Stories</h2>
+        <div class="stories">
+
+            <!-- Story 1 -->
+            <div class="story-card">
+                <div class="story-header">
+                    <div class="story-avatar">
+                        <div class="shimmer" style="width: 60px; height: 60px; border-radius: 50%;"></div>
+                        <img class="avatar-img" data-src="/images/avatars/avatar1.jpg" alt="Kashish Sharma" style="display: none;">
                     </div>
-                    <div class="story-content">
-                        I thought I'd never see my grandmother's wedding ring again after losing it at the park. Thanks to FindMyItem, a kind stranger found it and I got it back within 2 days. This service is amazing!
+                    <div class="story-info">
+                        <h4>Kashish Sharma</h4>
+                        <p>Recovered her wedding ring</p>
                     </div>
                 </div>
-                <div class="story-card">
-                    <div class="story-header">
-                        <div class="story-avatar">
-                            <img src="" alt="Michael Chen" id="avatar-2" style="display: none;">
-                            <div class="shimmer" style="width: 60px; height: 60px; border-radius: 50%;"></div>
-                        </div>
-                        <div class="story-info">
-                            <h4>Michael Chen</h4>
-                            <p>Found his lost laptop</p>
-                        </div>
-                    </div>
-                    <div class="story-content">
-                        Left my laptop with important work documents on the train. Was panicking until I got a notification that someone had found it. The process was smooth and secure. Highly recommend!
-                    </div>
-                </div>
-                <div class="story-card">
-                    <div class="story-header">
-                        <div class="story-avatar">
-                            <img src="" alt="Emma Rodriguez" id="avatar-3" style="display: none;">
-                            <div class="shimmer" style="width: 60px; height: 60px; border-radius: 50%;"></div>
-                        </div>
-                        <div class="story-info">
-                            <h4>Emma Rodriguez</h4>
-                            <p>Returned a found wallet</p>
-                        </div>
-                    </div>
-                    <div class="story-content">
-                        Found a wallet with cash and cards at the grocery store. Used FindMyItem to locate the owner who was incredibly grateful. It feels good to help others in such a simple way.
-                    </div>
+                <div class="story-content">
+                    I thought I'd never see my grandmother's wedding ring again after losing it at the park. Thanks to FindMyItem, a kind stranger found it and I got it back within 2 days.
                 </div>
             </div>
+
+            <!-- Story 2 -->
+            <div class="story-card">
+                <div class="story-header">
+                    <div class="story-avatar">
+                        <div class="shimmer" style="width: 60px; height: 60px; border-radius: 50%;"></div>
+                        <img class="avatar-img" data-src="/images/avatars/avatar2.jpg" alt="Piyush Kumar" style="display: none;">
+                    </div>
+                    <div class="story-info">
+                        <h4>Piyush Kumar</h4>
+                        <p>Found his lost laptop</p>
+                    </div>
+                </div>
+                <div class="story-content">
+                    Left my laptop with important work documents on the train. Was panicking until I got a notification that someone found it. The process was smooth and secure.
+                </div>
+            </div>
+
+            <!-- Story 3 -->
+            <div class="story-card">
+                <div class="story-header">
+                    <div class="story-avatar">
+                        <div class="shimmer" style="width: 60px; height: 60px; border-radius: 50%;"></div>
+                        <img class="avatar-img" data-src="/images/avatars/avatar3.jpg" alt="Shlok Sharma" style="display: none;">
+                    </div>
+                    <div class="story-info">
+                        <h4>Shlok Sharma</h4>
+                        <p>Returned a found wallet</p>
+                    </div>
+                </div>
+                <div class="story-content">
+                    Found a wallet with cash and cards at the store. Used FindMyItem to locate the owner who was extremely grateful.
+                </div>
+            </div>
+
         </div>
-    </section>
+    </div>
+</section>
+
 
     <!-- Contact -->
     <section class="contact" id="contact">
@@ -924,113 +912,128 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2023 FindMyItem. All rights reserved.</p>
+                <p>&copy; 2025 FindMyItem. All rights reserved.</p>
             </div>
         </div>
     </footer>
 
     <script>
-        // Lazy loading for images
-        document.addEventListener('DOMContentLoaded', function() {
-            // Simulate loading delay for hero image
-            setTimeout(function() {
-                const heroPlaceholder = document.getElementById('hero-image-placeholder');
-                const heroImage = document.getElementById('hero-image');
-                
-                // In a real implementation, you would set the actual image source
-                // heroImage.src = 'path/to/hero-image.jpg';
-                
-                // For this demo, we'll just remove the shimmer and show a colored placeholder
-                heroPlaceholder.style.display = 'none';
-                heroImage.style.display = 'block';
-                heroImage.style.backgroundColor = '#e5e7eb';
-                heroImage.style.width = '100%';
-                heroImage.style.height = '400px';
-                heroImage.style.borderRadius = '12px';
-            }, 1500);
-            
-            // Simulate loading delay for avatar images
-            setTimeout(function() {
-                const avatars = ['avatar-1', 'avatar-2', 'avatar-3'];
-                
-                avatars.forEach(function(avatarId) {
-                    const avatarImg = document.getElementById(avatarId);
-                    const avatarPlaceholder = avatarImg.previousElementSibling;
-                    
-                    // In a real implementation, you would set the actual image source
-                    // avatarImg.src = 'path/to/avatar.jpg';
-                    
-                    // For this demo, we'll just remove the shimmer and show a colored placeholder
-                    avatarPlaceholder.style.display = 'none';
-                    avatarImg.style.display = 'block';
-                    avatarImg.style.backgroundColor = '#d1d5db';
-                    avatarImg.style.width = '60px';
-                    avatarImg.style.height = '60px';
-                    avatarImg.style.borderRadius = '50%';
-                });
-            }, 2000);
-            
-            // Mobile menu toggle
-            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-            const navLinks = document.querySelector('.nav-links');
-            
-            mobileMenuBtn.addEventListener('click', function() {
-                navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
-            });
-            
-            // Smooth scrolling for anchor links
-            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-                anchor.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    
-                    const targetId = this.getAttribute('href');
-                    if (targetId === '#') return;
-                    
-                    const targetElement = document.querySelector(targetId);
-                    if (targetElement) {
-                        window.scrollTo({
-                            top: targetElement.offsetTop - 100,
-                            behavior: 'smooth'
-                        });
-                        
-                        // Close mobile menu if open
-                        if (window.innerWidth <= 768) {
-                            navLinks.style.display = 'none';
-                        }
-                    }
-                });
-            });
-            
-            // Form submission
-            const contactForm = document.getElementById('contactForm');
-            if (contactForm) {
-                contactForm.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    alert('Thank you for your message! We will get back to you soon.');
-                    contactForm.reset();
-                });
-            }
-            
-            // Newsletter form submission
-            const newsletterForm = document.querySelector('.newsletter-form');
-            if (newsletterForm) {
-                newsletterForm.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    alert('Thank you for subscribing to our newsletter!');
-                    newsletterForm.reset();
-                });
-            }
-            
-            // Add scroll effect to navbar
-            window.addEventListener('scroll', function() {
-                const header = document.querySelector('header');
-                if (window.scrollY > 100) {
-                    header.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)';
-                } else {
-                    header.style.boxShadow = '0 1px 2px 0 rgba(0, 0, 0, 0.05)';
-                }
-            });
+document.addEventListener('DOMContentLoaded', function() {
+
+    /* ------------------------------------
+       HERO IMAGE LAZY LOAD
+    -------------------------------------*/
+    setTimeout(function() {
+        const heroPlaceholder = document.getElementById('hero-image-placeholder');
+        const heroImage = document.getElementById('hero-image');
+
+        if (heroPlaceholder && heroImage) {
+            heroPlaceholder.style.display = 'none';
+            heroImage.style.display = 'block';
+            heroImage.style.backgroundColor = '#e5e7eb';
+            heroImage.style.width = '100%';
+            heroImage.style.height = '400px';
+            heroImage.style.borderRadius = '12px';
+        }
+    }, 1500);
+
+  setTimeout(function() {
+    const avatarElements = document.querySelectorAll('.avatar-img');
+
+    avatarElements.forEach(function(avatarImg) {
+        if (!avatarImg) return;
+
+        const avatarPlaceholder = avatarImg.previousElementSibling;
+        const src = avatarImg.getAttribute('data-src');
+
+        if (src) avatarImg.src = src;
+
+        if (avatarPlaceholder) {
+            avatarPlaceholder.style.display = 'none';
+        }
+
+        avatarImg.style.display = 'block';
+        avatarImg.style.width = '60px';
+        avatarImg.style.height = '60px';
+        avatarImg.style.borderRadius = '50%';
+    });
+}, 2000);
+
+
+    /* ------------------------------------
+       MOBILE MENU
+    -------------------------------------*/
+    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+    const navLinks = document.querySelector('.nav-links');
+
+    if (mobileMenuBtn && navLinks) {
+        mobileMenuBtn.addEventListener('click', function() {
+            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
         });
-    </script>
+    }
+
+    /* ------------------------------------
+       SMOOTH SCROLLING
+    -------------------------------------*/
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            const targetId = this.getAttribute('href');
+            if (targetId === '#') return;
+
+            const targetElement = document.querySelector(targetId);
+            if (targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 100,
+                    behavior: 'smooth'
+                });
+
+                if (window.innerWidth <= 768 && navLinks) {
+                    navLinks.style.display = 'none';
+                }
+            }
+        });
+    });
+
+    /* ------------------------------------
+       CONTACT FORM
+    -------------------------------------*/
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your message! We will get back to you soon.');
+            contactForm.reset();
+        });
+    }
+
+    /* ------------------------------------
+       NEWSLETTER FORM
+    -------------------------------------*/
+    const newsletterForm = document.querySelector('.newsletter-form');
+    if (newsletterForm) {
+        newsletterForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for subscribing to our newsletter!');
+            newsletterForm.reset();
+        });
+    }
+
+    /* ------------------------------------
+       NAVBAR SHADOW ON SCROLL
+    -------------------------------------*/
+    window.addEventListener('scroll', function() {
+        const header = document.querySelector('header');
+        if (header) {
+            header.style.boxShadow = window.scrollY > 100
+                ? '0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06)'
+                : '0 1px 2px 0 rgba(0,0,0,0.05)';
+        }
+    });
+
+});
+</script>
+
 </body>
 </html>

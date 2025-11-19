@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claim Item | FindMyItem</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-dark: #3730a3;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-700: #374151;
+            --gray-900: #111827;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--gray-700);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--gray-900);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--primary);
+            transition: var(--transition);
+        }
+
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        section {
+            padding: 3rem 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background-color: var(--white);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-large {
+            padding: 1rem 2.5rem;
+            font-size: 1.125rem;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            font-size: 1.75rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-700);
+            cursor: pointer;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            min-height: calc(100vh - 80px);
+            align-items: center;
+        }
+
+        .claim-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        /* Item Preview */
+        .item-preview {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 100px;
+        }
+
+        .item-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, var(--gray-100), var(--gray-200));
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .item-status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .status-found {
+            background-color: var(--secondary);
+            color: var(--white);
+        }
+
+        .item-details {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .detail-item i {
+            width: 20px;
+            color: var(--primary);
+            margin-top: 0.25rem;
+        }
+
+        /* Claim Form */
+        .claim-form-section {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .form-header i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .form-group .required::after {
+            content: " *";
+            color: var(--danger);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-hint {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+
+        /* File Upload */
+        .file-upload-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .file-upload {
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 1rem;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background-color: var(--gray-50);
+        }
+
+        .file-upload i {
+            font-size: 2rem;
+            color: var(--gray-400);
+            margin-bottom: 1rem;
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .file-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .file-preview-item {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .file-preview-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .file-preview-item .remove-file {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: var(--danger);
+            color: var(--white);
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        /* Verification Steps */
+        .verification-steps {
+            background: var(--gray-50);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .verification-steps h4 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: var(--white);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content p {
+            margin-bottom: 0;
+            font-size: 0.875rem;
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Success Message */
+        .success-message {
+            display: none;
+            background: linear-gradient(135deg, var(--secondary), #34d399);
+            color: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius);
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .success-message i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--gray-200);
+            border-left: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error State */
+        .error-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gray-500);
+        }
+
+        .error-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--danger);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 968px) {
+            .claim-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .item-preview {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .claim-form-section {
+                padding: 1.5rem;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .file-preview {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-search"></i>
+                    FindMyItem
+                </a>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="items.html">Browse Items</a></li>
+                    <li><a href="report.html">Report Item</a></li>
+                    <li><a href="success-stories.html">Success Stories</a></li>
+                </ul>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <section class="main-content">
+        <div class="container">
+            <div class="claim-container">
+                <!-- Item Preview -->
+                <div class="item-preview">
+                    <div class="item-image">
+                        <img id="item-preview-image" src="" alt="Item image">
+                        <div id="item-image-placeholder" style="display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--gray-500);">
+                            <i class="fas fa-image fa-3x"></i>
+                            <p>No image available</p>
+                        </div>
+                    </div>
+                    
+                    <div class="item-status status-found">Found Item</div>
+                    
+                    <div class="item-details">
+                        <h2 id="item-name">Loading Item Details...</h2>
+                        <div class="detail-item">
+                            <i class="fas fa-tag"></i>
+                            <div>
+                                <strong>Category:</strong>
+                                <span id="item-category">Loading...</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <strong>Found At:</strong>
+                                <span id="item-venue">Loading...</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <div>
+                                <strong>Date Found:</strong>
+                                <span id="item-date">Loading...</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-info-circle"></i>
+                            <div>
+                                <strong>Description:</strong>
+                                <span id="item-description">Loading item description...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="verification-steps">
+                        <h4><i class="fas fa-shield-alt"></i> Verification Required</h4>
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <p><strong>Describe unique features</strong> - Provide details only the owner would know</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <p><strong>Upload proof</strong> - Photos, receipts, or documents that prove ownership</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <p><strong>Contact information</strong> - So we can reach you for verification</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Claim Form -->
+                <div class="claim-form-section">
+                    <div class="form-header">
+                        <i class="fas fa-handshake"></i>
+                        <h1>Claim This Item</h1>
+                        <p>Please provide details to verify you're the rightful owner</p>
+                    </div>
+
+                    <form id="claim-form">
+                        <input type="hidden" id="item-id" value="">
+                        
+                        <div class="form-group">
+                            <label for="claimant-name" class="required">Full Name</label>
+                            <input type="text" id="claimant-name" class="form-control" placeholder="Enter your full name" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="claimant-email" class="required">Email Address</label>
+                                <input type="email" id="claimant-email" class="form-control" placeholder="your.email@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="claimant-phone" class="required">Phone Number</label>
+                                <input type="tel" id="claimant-phone" class="form-control" placeholder="(555) 123-4567" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="claimant-address" class="required">Address</label>
+                            <textarea id="claimant-address" class="form-control" placeholder="Enter your complete address for item return" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ownership-description" class="required">Proof of Ownership</label>
+                            <textarea id="ownership-description" class="form-control" placeholder="Describe how you can prove this item belongs to you. Include unique features, serial numbers, purchase details, or any identifying marks that only the owner would know." required></textarea>
+                            <p class="form-hint">Be as detailed as possible. This information will be shared with the person who found the item.</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="purchase-date">Purchase Date (if known)</label>
+                            <input type="date" id="purchase-date" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="purchase-location">Purchase Location</label>
+                            <input type="text" id="purchase-location" class="form-control" placeholder="Store name or website where you purchased the item">
+                        </div>
+
+                        <div class="file-upload-group">
+                            <label>Proof Documents (Optional but recommended)</label>
+                            <p class="form-hint">Upload photos of receipts, warranty cards, serial numbers, or other proof of ownership. Maximum 5 files, 5MB each.</p>
+                            
+                            <div class="file-upload" id="proof-upload">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload proof documents</p>
+                                <p class="form-hint">JPG, PNG, PDF, or DOC files accepted</p>
+                                <input type="file" id="proof-files" multiple accept="image/*,.pdf,.doc,.docx">
+                            </div>
+                            
+                            <div class="file-preview" id="proof-preview">
+                                <!-- File previews will be added here -->
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="additional-info">Additional Information</label>
+                            <textarea id="additional-info" class="form-control" placeholder="Any other information that might help verify your claim"></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary btn-large">
+                                <i class="fas fa-paper-plane"></i> Submit Claim
+                            </button>
+                            <a href="items.html" class="btn btn-secondary btn-large">
+                                <i class="fas fa-arrow-left"></i> Back to Items
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="loading" id="claim-loading">
+                        <div class="spinner"></div>
+                        <p>Submitting your claim...</p>
+                    </div>
+
+                    <div class="success-message" id="claim-success">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>Claim Submitted Successfully!</h3>
+                        <p>Your claim has been received and is under review. The person who found the item will contact you soon.</p>
+                        <p>You will receive an email confirmation shortly.</p>
+                        <a href="items.html" class="btn btn-primary">Browse More Items</a>
+                    </div>
+
+                    <div class="error-state" id="item-error" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Item Not Found</h3>
+                        <p>We couldn't find the item you're trying to claim. Please check the URL and try again.</p>
+                        <a href="items.html" class="btn btn-primary">Browse Available Items</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Supabase configuration
+          const SUPABASE_URL = 'https://jlyfdaixsfucmutkoaus.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpseWZkYWl4c2Z1Y211dGtvYXVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM0OTMyODYsImV4cCI6MjA3OTA2OTI4Nn0.1OkQID9FIVLcclZjD2Bvr8JGRtEiZVKe2PizmTSJqU8';
+        
+        // Initialize Supabase client
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Store uploaded files
+        let uploadedFiles = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get item ID from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const itemId = urlParams.get('item_id');
+            
+            if (itemId) {
+                document.getElementById('item-id').value = itemId;
+                loadItemDetails(itemId);
+            } else {
+                // Show error if no item ID provided
+                showItemError();
+            }
+
+            // File upload functionality
+            const proofUpload = document.getElementById('proof-upload');
+            const proofFilesInput = document.getElementById('proof-files');
+            const proofPreview = document.getElementById('proof-preview');
+
+            proofUpload.addEventListener('click', function() {
+                proofFilesInput.click();
+            });
+
+            proofFilesInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files.length > 0) {
+                    handleFileUpload(e.target.files);
+                }
+            });
+
+            // Form submission
+            document.getElementById('claim-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitClaim();
+            });
+
+            // Mobile menu toggle
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            const navLinks = document.querySelector('.nav-links');
+            
+            mobileMenuBtn.addEventListener('click', function() {
+                navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+            });
+        });
+
+        // Load item details from Supabase
+        async function loadItemDetails(itemId) {
+            try {
+                const { data: item, error } = await supabase
+                    .from('items')
+                    .select('*')
+                    .eq('id', itemId)
+                    .single();
+
+                if (error) {
+                    throw error;
+                }
+
+                if (item) {
+                    displayItemDetails(item);
+                } else {
+                    showItemError();
+                }
+                
+            } catch (error) {
+                console.error('Error loading item details:', error);
+                showItemError();
+            }
+        }
+
+        // Display item details in the preview
+        function displayItemDetails(item) {
+            document.getElementById('item-name').textContent = item.item_name;
+            document.getElementById('item-category').textContent = formatCategory(item.category);
+            document.getElementById('item-venue').textContent = item.venue || 'Unknown location';
+            document.getElementById('item-date').textContent = formatDate(item.date_lost_found);
+            document.getElementById('item-description').textContent = item.description || 'No description provided';
+            
+            // Update page title
+            document.title = `Claim ${item.item_name} | FindMyItem`;
+            
+            // Handle image
+            const itemImage = document.getElementById('item-preview-image');
+            const itemImagePlaceholder = document.getElementById('item-image-placeholder');
+            
+            if (item.image_url) {
+                itemImage.src = item.image_url;
+                itemImage.style.display = 'block';
+                itemImagePlaceholder.style.display = 'none';
+                
+                // Add error handling for image
+                itemImage.onerror = function() {
+                    itemImage.style.display = 'none';
+                    itemImagePlaceholder.style.display = 'flex';
+                };
+            } else {
+                itemImage.style.display = 'none';
+                itemImagePlaceholder.style.display = 'flex';
+            }
+        }
+
+        // Show error state when item is not found
+        function showItemError() {
+            document.getElementById('claim-form').style.display = 'none';
+            document.getElementById('item-error').style.display = 'block';
+            
+            // Also hide the item preview
+            document.querySelector('.item-preview').style.display = 'none';
+        }
+
+        // Handle file upload and preview
+        function handleFileUpload(files) {
+            const proofPreview = document.getElementById('proof-preview');
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                
+                // Check file size (5MB limit)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert(`File "${file.name}" is too large. Maximum size is 5MB.`);
+                    continue;
+                }
+                
+                // Check file type
+                const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                if (!validTypes.includes(file.type)) {
+                    alert(`File "${file.name}" is not a supported format.`);
+                    continue;
+                }
+                
+                // Add to uploaded files array
+                uploadedFiles.push(file);
+                
+                // Create preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'file-preview-item';
+                    
+                    if (file.type.startsWith('image/')) {
+                        previewItem.innerHTML = `
+                            <img src="${e.target.result}" alt="${file.name}">
+                            <button type="button" class="remove-file" data-filename="${file.name}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                    } else {
+                        previewItem.innerHTML = `
+                            <div style="background: var(--gray-200); height: 120px; display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--gray-600);">
+                                <i class="fas fa-file fa-2x"></i>
+                                <p style="margin: 0.5rem 0 0; font-size: 0.75rem; text-align: center; padding: 0 0.5rem;">${file.name}</p>
+                            </div>
+                            <button type="button" class="remove-file" data-filename="${file.name}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                    }
+                    
+                    proofPreview.appendChild(previewItem);
+                    
+                    // Add remove event listener
+                    const removeBtn = previewItem.querySelector('.remove-file');
+                    removeBtn.addEventListener('click', function() {
+                        const filename = this.getAttribute('data-filename');
+                        removeFile(filename);
+                        previewItem.remove();
+                    });
+                };
+                
+                reader.readAsDataURL(file);
+            }
+            
+            // Clear file input
+            document.getElementById('proof-files').value = '';
+        }
+
+        // Remove file from uploaded files
+        function removeFile(filename) {
+            uploadedFiles = uploadedFiles.filter(file => file.name !== filename);
+        }
+
+        // Submit claim to Supabase
+        async function submitClaim() {
+            const form = document.getElementById('claim-form');
+            const loading = document.getElementById('claim-loading');
+            const success = document.getElementById('claim-success');
+            
+            // Show loading state
+            form.style.display = 'none';
+            loading.style.display = 'block';
+            
+            try {
+                // Get form values
+                const claimData = {
+                    item_id: document.getElementById('item-id').value,
+                    claimant_name: document.getElementById('claimant-name').value,
+                    claimant_email: document.getElementById('claimant-email').value,
+                    claimant_phone: document.getElementById('claimant-phone').value,
+                    claimant_address: document.getElementById('claimant-address').value,
+                    ownership_description: document.getElementById('ownership-description').value,
+                    purchase_date: document.getElementById('purchase-date').value || null,
+                    purchase_location: document.getElementById('purchase-location').value || null,
+                    additional_info: document.getElementById('additional-info').value || null,
+                    status: 'pending',
+                    submitted_at: new Date().toISOString()
+                };
+
+                // Insert claim into database
+                const { data, error } = await supabase
+                    .from('item_claims')
+                    .insert([claimData])
+                    .select();
+
+                if (error) {
+                    throw error;
+                }
+
+                // Handle file uploads if any
+                if (uploadedFiles.length > 0) {
+                    // In a real implementation, you would upload files to Supabase Storage
+                    // and then update the claim record with file URLs
+                    console.log('Files to upload:', uploadedFiles);
+                }
+
+                // Show success message
+                loading.style.display = 'none';
+                success.style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error submitting claim:', error);
+                alert('There was an error submitting your claim. Please try again.');
+                form.style.display = 'block';
+                loading.style.display = 'none';
+            }
+        }
+
+        // Helper functions
+        function formatCategory(category) {
+            return category.charAt(0).toUpperCase() + category.slice(1);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+    </script>
+</body>
+</html>
